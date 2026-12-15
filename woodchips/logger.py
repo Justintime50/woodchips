@@ -84,7 +84,7 @@ class Logger:
             log_level = log_levels[self.level.upper()]
         except KeyError as error:
             raise KeyError(
-                f"Could not setup Woodchips due to invalid log level: {error}, must be one of {log_levels.keys()}"  # noqa
+                f"Could not setup Woodchips due to invalid log level: {error}, must be one of {log_levels.keys()}"
             )
 
         return log_level

@@ -39,10 +39,6 @@ install:
 mypy:
     {{VIRTUAL_BIN}}/mypy --install-types --non-interactive {{PROJECT_NAME}}/ {{TEST_DIR}}/
 
-# Scans the project for security vulnerabilities
-scan:
-    {{VIRTUAL_BIN}}/bandit -r {{PROJECT_NAME}}/
-
 # Test the project
 test:
     {{VIRTUAL_BIN}}/pytest
