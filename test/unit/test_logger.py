@@ -1,23 +1,14 @@
 import inspect
 import logging
-import os
-import tempfile
-from unittest.mock import (
-    mock_open,
-    patch,
-)
+import logging.handlers
+from pathlib import Path
 
 import pytest
 
 import woodchips
 
-MOCK_LOG_PATH = os.path.join("test", "mock-dir")
-LOG_PATH_EXISTS = os.path.join("test", "logs")
-LOG_LEVEL = "INFO"
 
-
-@patch("os.makedirs")
-def test_logger_class(mock_make_dirs):
+def test_logger_class():
     """Test setting up the Woodchips `Logger` class works correctly."""
     function_name = inspect.stack()[0][3]
 
@@ -87,37 +78,41 @@ def test_validate_log_level_invalid_level():
     )
 
 
-def test_log_to_file():
-    """Tests that the file handler gets setup correctly."""
+def test_log_to_file(tmp_path: Path):
+    """Tests that the file handler gets setup correctly and writes log messages."""
     function_name = inspect.stack()[0][3]
 
-    with tempfile.TemporaryDirectory() as temp_dir:
-        my_logger = woodchips.Logger(name=function_name)
-        my_logger.log_to_file(
-            location=temp_dir,
-            formatter="%(asctime)s",
-            log_size=10000,
-            num_of_logs=2,
-        )
+    my_logger = woodchips.Logger(name=function_name)
+    my_logger.log_to_file(
+        location=str(tmp_path),
+        formatter="%(message)s",
+        log_size=10000,
+        num_of_logs=2,
+    )
+    woodchips.get(function_name).info("hello from woodchips")
+    my_logger._logger.handlers[0].flush()
 
-        assert isinstance(my_logger._logger.handlers[0], logging.handlers.RotatingFileHandler)
-        assert my_logger._logger.handlers[0].formatter._fmt == "%(asctime)s"
-        assert function_name in my_logger._logger.handlers[0].baseFilename
-        assert my_logger._logger.handlers[0].maxBytes == 10000
-        assert my_logger._logger.handlers[0].backupCount == 2
-        assert os.path.exists(temp_dir)
+    assert isinstance(my_logger._logger.handlers[0], logging.handlers.RotatingFileHandler)
+    formatter = my_logger._logger.handlers[0].formatter
+    assert formatter is not None
+    assert formatter._fmt == "%(message)s"
+    assert function_name in my_logger._logger.handlers[0].baseFilename
+    assert my_logger._logger.handlers[0].maxBytes == 10000
+    assert my_logger._logger.handlers[0].backupCount == 2
+    assert "hello from woodchips" in (tmp_path / f"{function_name}.log").read_text()
 
 
-@patch("os.makedirs")
-def test_log_to_file_dir_doesnt_exist(mock_makedirs):
+def test_log_to_file_dir_doesnt_exist(tmp_path: Path):
     """Tests that the file handler gets setup correctly when no `location` exists already."""
     function_name = inspect.stack()[0][3]
+    location = tmp_path / "mock_dir"
 
-    with patch("builtins.open", mock_open()):
-        my_logger = woodchips.Logger(name=function_name)
-        my_logger.log_to_file(location="mock_dir")
+    my_logger = woodchips.Logger(name=function_name)
+    my_logger.log_to_file(location=str(location))
 
-    mock_makedirs.assert_called_once()
+    assert location.is_dir()
+    assert (location / f"{function_name}.log").is_file()
+    assert isinstance(my_logger._logger.handlers[0], logging.handlers.RotatingFileHandler)
 
 
 def test_get_logger():
