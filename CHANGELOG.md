@@ -1,7 +1,8 @@
 # CHANGELOG
 
-## v2.0.1 (2026-12-28)
+## v3.0.0 (2026-12-28)
 
+- BREAKING: Drops support for Python 3.10 ([upgrade guide](UPGRADE_GUIDE.md#upgrading-from-2x-to-30))
 - Excludes tests from built wheels
 - Migrates license metadata to an SPDX expression
 - Bumps development dependencies and the Codecov GitHub Action
