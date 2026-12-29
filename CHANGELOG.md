@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.0.0 (2026-12-28)
+
+- BREAKING: Drops support for Python 3.10
+- Excludes tests from built wheels
+- Migrates license metadata to an SPDX expression
+- Bumps development dependencies and the Codecov GitHub Action
+
 ## v2.0.0 (2025-11-18)
 
 - Drops support for Python 3.8 and 3.9
