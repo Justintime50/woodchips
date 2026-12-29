@@ -7,7 +7,7 @@ name = "woodchips"
 description = "The cutest little logger you've ever seen."
 dynamic = ["version"]
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 authors = [{ name = "justintime50" }]
 urls = { Homepage = "http://github.com/justintime50/woodchips" }
